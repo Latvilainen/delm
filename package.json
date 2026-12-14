@@ -1,0 +1,16 @@
+{
+  "name": "delm-wave",
+  "version": "0.0.0",
+  "description": "delm — the decision protocol for agent crews.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.7"
+  }
+}
