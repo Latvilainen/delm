@@ -65,6 +65,68 @@ flowchart LR
 | `[FLAG]` | a subtask outside the governance envelope — never auto-expanded |
 | `[ABORT]` | clean run abort (spawn fuse · kill-text) + board snapshot |
 
+## The cast of agents
+
+A delm wave dispatches a small crew per task. The worker never grades its
+own work — the adversarial lenses do.
+
+```mermaid
+flowchart TB
+    subgraph P1["1 · Probe"]
+        MP["model-probe<br/>one cheap structured dispatch"]
+    end
+    subgraph P2["2 · BoardInit"]
+        BI["board-init<br/>creates the board · seeds ITEM entries"]
+    end
+    subgraph P3["3 · ClaimLoop"]
+        WK["worker:w0g0<br/>claim → execute → FACT / FAIL / DONE"]
+    end
+    subgraph P4["4 · Verify — adversarial lenses"]
+        TL["tests<br/>do the gates pass?"]
+        GL["git<br/>staged? in scope?"]
+        SK["skeptic<br/>refutes the claims · ×2 on prod"]
+        CN["consensus<br/>converges the lens verdicts"]
+    end
+    subgraph P5["5 · Synthesize"]
+        SY["synthesize<br/>board-grounded verdict"]
+    end
+    subgraph P6["6 · Learn + Decay"]
+        LN["learn → learn-write<br/>durable lessons"]
+        LS["learn-scan<br/>memory maintenance"]
+    end
+
+    MP --> BI --> WK
+    WK --> TL & GL & SK
+    TL & GL & SK --> CN
+    CN -->|pass| SY
+    CN -->|fail| WK
+    SY --> LN --> LS
+```
+
+| Agent | Phase | What it does |
+|---|---|---|
+| `model-probe` | Probe | one cheap structured dispatch — validates the provider path before spending |
+| `board-init` | BoardInit | creates the append-only board; seeds one `[ITEM]` per goal |
+| `worker:<taskId>` | ClaimLoop | reads the board → takes the file-lock claim → executes → appends `[FACT]` / `[FAIL]` / `[DONE]` |
+| `verify:<taskId>:<lens>` | Verify | adversarial lens, fired per task — `tests` · `git` · `skeptic` · `deploy` |
+| `second-opinion:<lens>` | Verify | one bounded escalation when a lens abstains |
+| `verify:<taskId>:consensus` | Verify | consolidator — converges the lens verdicts (all pass → the task passes) |
+| `synthesize` | Synthesize | reads the full board → per-goal board-grounded verdict |
+| `learn` → `learn-write` | Learn | extracts durable lessons; writes feedback memory |
+| `learn-scan` | Decay | memory-maintenance scan — propose-only |
+
+**The lens battery scales with risk:**
+
+| `risk` | lenses that fire |
+|---|---|
+| `mechanical` | `tests` · `git` |
+| `implementation` | `tests` · `git` · `skeptic` |
+| `prod` | `tests` · `deploy` · `git` · `skeptic` ×2 (sonnet + opus) |
+
+The engine itself also stamps the board (`board-append` / `board-abort`) —
+a `[FLAG]` for a subtask outside the governance envelope, an `[ABORT]` when
+a fuse trips.
+
 ## What we changed from the paper
 
 The paper assumes a benchmark that runs to completion. Ours runs in
