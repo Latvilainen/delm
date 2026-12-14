@@ -7,6 +7,9 @@ The decision protocol for agent crews.
 **Every run ships a graded, spend-audited, policy-pinned receipt. Never
 holds your keys. Built on [pi](https://github.com/earendil-works/pi).**
 
+**New here? → [Getting started](docs/GETTING_STARTED.md)** — the five-minute
+guide: the loop with a picture, the first run step by step, and the API map.
+
 ## Try it in 30 seconds
 
 Node ≥ 22.19. No install, no network, no key:
@@ -46,6 +49,7 @@ Run the test suite: `npm install && npx vitest run` → 12 files, 225 tests.
 | [`src/policy/`](src/policy/) | fail-closed policy-eval stub — no policy → blocked |
 | [`src/dispatch/`](src/dispatch/) | the pi transport — spawn pool · collector · telemetry · failure · `delm-extension.ts` |
 | [`examples/agent.example.js`](examples/agent.example.js) | the runnable walkthrough above |
+| [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) | the five-minute guide — the loop, the first run step by step, the API map |
 | [`docs/`](docs/) | the design records: core carve · dispatch · decider probe · policy sketch |
 | [`CHARTER.md`](CHARTER.md) | repo identity, brand-invisibility law, anti-scope, upstream-pinning, sandbox policy |
 | [`UPGRADE.md`](UPGRADE.md) | the pinned-SHA upgrade ritual for the pi runtime dependency |
