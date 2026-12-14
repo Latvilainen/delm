@@ -7,29 +7,62 @@ The decision protocol for agent crews.
 **Every run ships a graded, spend-audited, policy-pinned receipt. Never
 holds your keys. Built on [pi](https://github.com/earendil-works/pi).**
 
-## Status
+## Try it in 30 seconds
 
-Charter stage. This repository is the contract before the code: identity,
-anti-scope, upgrade ritual, and the brand-invisibility gate that enforces
-them. The runtime lands wave by wave — see [`CHARTER.md`](CHARTER.md) for
-what v1 is and is not.
+Node ≥ 22.19. No install, no network, no key:
+
+```bash
+git clone https://github.com/Latvilainen/delm && cd delm
+node examples/agent.example.js
+```
+
+That runs one full protocol cycle — seed the board → take the claim →
+append a FACT → lens verdicts → consensus → receipt hash → release:
+
+```text
+delm core example
+  board entries: 4 (3 attributed to w0g0)
+  claim: claimed
+  lens verdicts: tests=pass, git=pass, skeptic=pass
+  consensus: converged=true defects=0
+  receipt contentHash: 6d559296fb257f5863d3ce2c8b3f3ad2d535a7672fc7a9b57dd49b471194b8ab
+  receipt anchor: {"status":"reserved","scheme":null,"ref":null}
+  receipt verified: true
+  claim released
+```
+
+Run the test suite: `npm install && npx vitest run` → 12 files, 225 tests.
 
 ## What is here today
 
-- [`CHARTER.md`](CHARTER.md) — repo identity, brand-invisibility law
-  (mechanically enforced), anti-scope list, upstream-pinning policy,
-  sandbox policy.
-- [`UPGRADE.md`](UPGRADE.md) — the pinned-SHA upgrade ritual for the pi
-  runtime dependency. Package, not fork; the pin only moves through the
-  ritual.
-- [`scripts/check-brand-invisible.sh`](scripts/check-brand-invisible.sh) —
-  the gate that enforces the identity law. `--self-test` plants a fixture
-  and proves the gate bites.
+| piece | what it does |
+|---|---|
+| [`src/board.js`](src/board.js) | append-only board: `ITEM · CLAIM · FACT · FAIL · DONE · FLAG · ABORT` |
+| [`src/claims.js`](src/claims.js) | file-lock claims: atomic `mkdir`, mtime heartbeat, 900 s stale takeover |
+| [`src/lenses.js`](src/lenses.js) | refute-first, board-grounded lens runner by risk tier + consensus |
+| [`src/receipts.js`](src/receipts.js) | receipt export: sha256 `contentHash` + reserved `anchor` (chain-free) |
+| [`src/spend/`](src/spend/) | SPEND-GUARD-V1 — atomic spend ledger, one `SpendGate` choke point, fail-closed |
+| [`src/decide/`](src/decide/) | the `decide()` interface — typed questions → probabilities, tri-state; SubQ Snap adapter |
+| [`src/policy/`](src/policy/) | fail-closed policy-eval stub — no policy → blocked |
+| [`src/dispatch/`](src/dispatch/) | the pi transport — spawn pool · collector · telemetry · failure · `delm-extension.ts` |
+| [`examples/agent.example.js`](examples/agent.example.js) | the runnable walkthrough above |
+| [`docs/`](docs/) | the design records: core carve · dispatch · decider probe · policy sketch |
+| [`CHARTER.md`](CHARTER.md) | repo identity, brand-invisibility law, anti-scope, upstream-pinning, sandbox policy |
+| [`UPGRADE.md`](UPGRADE.md) | the pinned-SHA upgrade ritual for the pi runtime dependency |
+| [`scripts/check-brand-invisible.sh`](scripts/check-brand-invisible.sh) | the gate that enforces the identity law (`--self-test` proves the gate bites) |
 
 ```bash
 bash scripts/check-brand-invisible.sh            # exit 0 = clean
 bash scripts/check-brand-invisible.sh --self-test
 ```
+
+## Status
+
+v1 shipped in five waves: charter + pi capability probe (GO) → spend guard →
+decider interface (SubQ Snap) → core (board · claims · lenses · receipts) →
+pi worker dispatch. **225 tests.** See [`CHARTER.md`](CHARTER.md) for what v1
+is and is not — the anti-scope still stands: no trade adapters, no token, no
+chain dependency.
 
 ## Quickstart — the delm core
 
