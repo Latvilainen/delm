@@ -86,15 +86,28 @@ we port that protocol — not the code — onto the
 
 ```mermaid
 flowchart LR
-    G[Locked goal contract] --> B[Shared board<br/>append-only<br/>ITEM · CLAIM · FACT / FAIL · DONE]
-    B --> C{First claim wins}
-    C --> W[Worker executes the task]
+    G[Locked goal contract]:::goal --> B[Shared board<br/>append-only<br/>ITEM · CLAIM · FACT / FAIL · DONE]:::board
+    B --> C{First claim wins}:::worker
+    C --> W[Worker executes the task]:::worker
     W -->|append FACT / FAIL| B
-    W --> D[DONE]
-    D --> V[Adversarial verify lenses<br/>tests · git · skeptic]
-    V -->|pass| R[Receipt<br/>verdict hash]
-    V -->|fail| X[Remediation pass] --> W
-    R --> L[One ledger row per run]
+    W --> D[DONE]:::ok
+    D --> V[Adversarial verify lenses<br/>tests · git · skeptic]:::lens
+    V -->|pass| R[Receipt<br/>verdict hash]:::consensus
+    V -->|fail| X[Remediation pass]:::fail
+    X --> W
+    R --> L[One ledger row per run]:::board
+
+    classDef goal fill:#4f46e5,stroke:#4338ca,color:#fff
+    classDef worker fill:#2563eb,stroke:#1d4ed8,color:#fff
+    classDef lens fill:#d97706,stroke:#b45309,color:#fff
+    classDef consensus fill:#7c3aed,stroke:#6d28d9,color:#fff
+    classDef ok fill:#16a34a,stroke:#15803d,color:#fff
+    classDef fail fill:#dc2626,stroke:#b91c1c,color:#fff
+    classDef board fill:#475569,stroke:#334155,color:#fff
+
+    linkStyle default stroke:#64748b,stroke-width:1.5px
+    linkStyle 6 stroke:#16a34a,stroke-width:2px
+    linkStyle 7 stroke:#dc2626,stroke-width:2px
 ```
 
 ### Board entry forms
@@ -144,6 +157,31 @@ flowchart TB
     CN -->|pass| SY
     CN -->|fail| WK
     SY --> LN --> LS
+
+    classDef worker fill:#2563eb,stroke:#1d4ed8,color:#fff
+    classDef lens fill:#d97706,stroke:#b45309,color:#fff
+    classDef consensus fill:#7c3aed,stroke:#6d28d9,color:#fff
+    classDef board fill:#475569,stroke:#334155,color:#fff
+    classDef learn fill:#db2777,stroke:#be185d,color:#fff
+    classDef neutral fill:#e2e8f0,stroke:#94a3b8,color:#0f172a
+
+    class MP neutral
+    class BI board
+    class WK worker
+    class TL,GL,SK lens
+    class CN,SY consensus
+    class LN,LS learn
+
+    style P1 fill:#f1f5f9,stroke:#cbd5e1,color:#334155
+    style P2 fill:#e2e8f0,stroke:#94a3b8,color:#1e293b
+    style P3 fill:#dbeafe,stroke:#93c5fd,color:#1e40af
+    style P4 fill:#fef3c7,stroke:#fcd34d,color:#92400e
+    style P5 fill:#ede9fe,stroke:#c4b5fd,color:#5b21b6
+    style P6 fill:#fce7f3,stroke:#f9a8d4,color:#9d174d
+
+    linkStyle default stroke:#64748b,stroke-width:1.5px
+    linkStyle 8 stroke:#16a34a,stroke-width:2px
+    linkStyle 9 stroke:#dc2626,stroke-width:2px
 ```
 
 | Agent | Phase | What it does |
