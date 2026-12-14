@@ -1,5 +1,7 @@
 # delm
 
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 The decision protocol for agent crews.
 
 **Every run ships a graded, spend-audited, policy-pinned receipt. Never
@@ -33,6 +35,10 @@ bash scripts/check-brand-invisible.sh --self-test
 
 No trade adapters, no token, no chain dependency. delm must function with
 no blockchain present.
+
+---
+
+**Part of the loop:** [goal-contract](https://github.com/Latvilainen/goal-contract) — the contract format dispatch consumes · [goal-guardian](https://github.com/Latvilainen/goal-guardian) — independent verification of every run · [demo-ledger](https://github.com/Latvilainen/demo-ledger) — one row per run.
 
 ## License
 
