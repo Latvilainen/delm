@@ -36,6 +36,13 @@ bash scripts/check-brand-invisible.sh --self-test
 No trade adapters, no token, no chain dependency. delm must function with
 no blockchain present.
 
+## Runtime
+
+The one runtime-coupled piece in the loop: delm's engine is built on
+[pi](https://github.com/earendil-works/pi) — pinned
+`@earendil-works/pi-coding-agent@1.3.0`, Node ≥22.19.0. Upgrades move only
+through the pinned-SHA ritual in [`UPGRADE.md`](UPGRADE.md).
+
 ---
 
 **Part of the loop:** [goal-contract](https://github.com/Latvilainen/goal-contract) — the contract format dispatch consumes · [goal-guardian](https://github.com/Latvilainen/goal-guardian) — independent verification of every run · [demo-ledger](https://github.com/Latvilainen/demo-ledger) — one row per run.
