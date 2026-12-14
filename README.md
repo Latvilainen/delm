@@ -31,6 +31,59 @@ bash scripts/check-brand-invisible.sh            # exit 0 = clean
 bash scripts/check-brand-invisible.sh --self-test
 ```
 
+## The protocol — and where it comes from
+
+delm is a protocol port of **DeLM — Decentralized Large Language Model
+Coordination** (arXiv:[2606.10662](https://arxiv.org/abs/2606.10662),
+Mao et al., Stanford; reference implementation
+[yuzhenmao/DeLM](https://github.com/yuzhenmao/DeLM), MIT). The paper's
+shared context is an append-only board plus a first-claim-wins task queue;
+we port that protocol — not the code — onto the
+[pi](https://github.com/earendil-works/pi) runtime.
+
+```mermaid
+flowchart LR
+    G[Locked goal contract] --> B[Shared board<br/>append-only<br/>ITEM · CLAIM · FACT / FAIL · DONE]
+    B --> C{First claim wins}
+    C --> W[Worker executes the task]
+    W -->|append FACT / FAIL| B
+    W --> D[DONE]
+    D --> V[Adversarial verify lenses<br/>tests · git · skeptic]
+    V -->|pass| R[Receipt<br/>verdict hash]
+    V -->|fail| X[Remediation pass] --> W
+    R --> L[One ledger row per run]
+```
+
+### Board entry forms
+
+| Entry | Meaning |
+|---|---|
+| `[ITEM]` | a locked goal seeded onto the queue |
+| `[CLAIM]` | first claim wins — the worker holds an atomic lock |
+| `[FACT]` · `[FAIL]` | a finding · a contradicted approach (files by reference) |
+| `[DONE]` | task complete — summary + the paths it touched |
+| `[FLAG]` | a subtask outside the governance envelope — never auto-expanded |
+| `[ABORT]` | clean run abort (spawn fuse · kill-text) + board snapshot |
+
+## What we changed from the paper
+
+The paper assumes a benchmark that runs to completion. Ours runs in
+environments that kill agents mid-task, under locked contracts. Two
+deliberate divergences — plus the additions the engine carries:
+
+| # | Paper | delm | Why |
+|---|---|---|---|
+| 1 | No reclaim — a stalled agent holds its task forever | Atomic `mkdir` lock + mtime heartbeat; a claim whose heartbeat is older than 900 s is stealable (atomic same-fs `mv` takeover); a missing heartbeat reads as stealable | Agents die mid-run (402, OOM, crash) — a lost task must be recoverable without re-authoring |
+| 2 | Planner-free queue — workers enqueue their own subtasks freely | Governance envelope: the queue seeds from locked goal contracts; a worker-enqueued subtask must stay inside the goal's declared edit sites (`inEnvelope()`); anything outside is `[FLAG]`-ged to the main session, never auto-expanded | Locked-contract governance — a prompt cannot expand its own scope |
+| 3 | — | Per-task adversarial verify lenses (refute-first: tests, git, skeptic) fire as each task lands; a `[FAIL]` must be cleared before `[DONE]` | Verification is a separate step, never the worker's own claim |
+| 4 | — | Structured probe before spending; `[FLAG]` and `[ABORT]` entries; spawn cap + budget fuse; clean abort keeps the board snapshot | Fail fast before tokens; fuses that leave a record |
+| 5 | — | Evidence-verified gate: a fabricated citation downgrades the verdict fail-closed | A summary is a claim, not evidence |
+| 6 | — | Spend guard: atomic API-spend ledger (reserve → record → release), one choke point, armed by default, fails closed; verify lenses default to the light tier | A verify battery must not multiply spend silently |
+| 7 | — | Receipts: every run emits a graded, spend-audited, policy-pinned receipt (content hash) | The run's own record, checkable after the fact |
+
+The engine carries rows 1–5 today. The spend guard, decider interface and
+receipts land with the package tree — see [`CHARTER.md`](CHARTER.md).
+
 ## Anti-scope
 
 No trade adapters, no token, no chain dependency. delm must function with
