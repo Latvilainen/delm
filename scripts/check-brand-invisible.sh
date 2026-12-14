@@ -6,7 +6,8 @@
 #   bash check-brand-invisible.sh --self-test    exit 0 = the gate bites (planted fixture caught AND a clean dir passes); exit 1 = gate failed
 #
 # Scans *.js *.ts *.md *.json *.sh under target-dir (default "."), excluding
-# node_modules/, .git/ and this script itself (it must carry the patterns it greps for).
+# node_modules/, .git/, .claude/ (harness state) and this script itself (it
+# must carry the patterns it greps for).
 set -u
 
 GATE_BASENAME="check-brand-invisible.sh"
@@ -35,7 +36,7 @@ scan() {
       printf '%s\n' "$_out"
       _bad=$((_bad + 1))
     fi
-  done < <(find "$_target" \( -name node_modules -o -name .git \) -prune \
+  done < <(find "$_target" \( -name node_modules -o -name .git -o -name .claude \) -prune \
              -o -type f \( -name '*.js' -o -name '*.ts' -o -name '*.md' \
                           -o -name '*.json' -o -name '*.sh' \) -print0)
   if [ "$_bad" -gt 0 ]; then
