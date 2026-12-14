@@ -4,11 +4,33 @@
   "description": "delm — the decision protocol for agent crews.",
   "license": "MIT",
   "type": "module",
+  "keywords": [
+    "delm",
+    "pi-package",
+    "agent",
+    "decision-protocol"
+  ],
+  "pi": {
+    "extensions": [],
+    "examples": [
+      "examples/agent.example.js"
+    ]
+  },
   "engines": {
     "node": ">=22.19.0"
   },
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "brand": "bash scripts/check-brand-invisible.sh",
+    "probe:pi": "bash scripts/pi-compat-probe.sh"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "1.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "vitest": "^3.2.7"

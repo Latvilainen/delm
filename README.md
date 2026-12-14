@@ -31,6 +31,49 @@ bash scripts/check-brand-invisible.sh            # exit 0 = clean
 bash scripts/check-brand-invisible.sh --self-test
 ```
 
+## Quickstart — the delm core
+
+The portable core is four modules — Node built-ins only, no network, no chain:
+
+| module | what it does |
+|---|---|
+| [`src/board.js`](src/board.js) | append-only board: parse / render / append `ITEM · CLAIM · FACT · FAIL · DONE · FLAG · ABORT` entries, list by item, engine field limits |
+| [`src/claims.js`](src/claims.js) | file-lock claims: atomic `mkdir` lock dir, mtime heartbeat, 900 s stale takeover (`mv` + fresh `mkdir`), release |
+| [`src/lenses.js`](src/lenses.js) | refute-first, board-grounded lens runner by risk tier (`mechanical` · `implementation` · `prod` ×2 skeptic) with injectable evaluators and deterministic consensus |
+| [`src/receipts.js`](src/receipts.js) | receipt export: canonical-JSON sha256 `contentHash` + reserved `anchor` object (chain-free) |
+
+```js
+import { appendEntry, readBoard } from './src/board.js';
+import { ClaimStore } from './src/claims.js';
+import { runLenses } from './src/lenses.js';
+import { buildReceipt, verifyReceipt } from './src/receipts.js';
+
+await appendEntry('board.md', 'ITEM', { id: 'w0g0', subject: 'my task', detail: 'goal text' });
+const claims = new ClaimStore({ dir: '.claims', runId: 'run-1' });
+const claim = await claims.claim('w0g0', 'worker:w0g0'); // claimed | contested | lost-race
+await appendEntry('board.md', 'FACT', { text: 'finding', scope: 'area', basis: 'observation', refs: 'src/' });
+await claims.heartbeat('w0g0');
+
+const boardEntries = await readBoard('board.md');
+const lensResult = await runLenses({
+  goal: { name: 'my task', taskId: 'w0g0', risk: 'implementation' },
+  boardEntries,
+  lensEvaluators: {
+    tests: () => ({ pass: true, evidence: 'exit 0', note: 'clean' }),
+    git: () => ({ pass: true, evidence: 'staged', note: 'clean' }),
+    skeptic: ({ boardEntries: grounding }) => ({ pass: grounding.length > 0, evidence: 'board-grounded', note: 'clean' }),
+  },
+});
+
+const receipt = buildReceipt({ runId: 'run-1', taskId: 'w0g0', boardEntries, verdicts: lensResult.verdicts, consensus: lensResult.consensus });
+verifyReceipt(receipt); // { valid: true, … }
+await claims.release('w0g0');
+```
+
+Run the full walkthrough end to end: `node examples/agent.example.js`.
+See [`docs/DELM_CORE_CARVE_2026-12-14.md`](docs/DELM_CORE_CARVE_2026-12-14.md)
+for the carve record (ported semantics + deviations).
+
 ## The protocol — and where it comes from
 
 delm is a protocol port of **DeLM — Decentralized Large Language Model
