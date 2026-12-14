@@ -74,6 +74,26 @@ Run the full walkthrough end to end: `node examples/agent.example.js`.
 See [`docs/DELM_CORE_CARVE_2026-12-14.md`](docs/DELM_CORE_CARVE_2026-12-14.md)
 for the carve record (ported semantics + deviations).
 
+## Dispatch over pi
+
+The transport layer over pi's JSON event stream — spawn pool, collector,
+failure classification, and spend telemetry live in [`src/dispatch/`](src/dispatch/):
+
+```js
+import { runSpawnPool, collectSession, classifyDispatch, recordSessionSpend, usageFromEvents } from './src/dispatch/index.js';
+
+const [session] = await runSpawnPool([{ id: 'w0g0', prompt: 'do the task' }], { concurrency: 2, timeoutMs: 120_000 });
+const collected = collectSession(session.stdout); // last assistant message_end + report (submit_report structuredContent or strict JSON text)
+const verdict = classifyDispatch(collected, { exitCode: session.exitCode, timedOut: session.timedOut }); // ok | failed | timeout | killed
+await recordSessionSpend(usageFromEvents(collected.events), gate, { taskId: 'w0g0' }); // SPEND-GUARD-V1 choke point
+```
+
+`src/dispatch/delm-extension.ts` is the pi extension (`session_start` claim
+lock + `board_append` / `submit_report` tools — the transport inversion),
+registered via `package.json` `pi.extensions`. Full record (pi facts, mode
+cheat-sheet, the two report routes, spawn gotchas, what is not implemented):
+[`docs/DELM_DISPATCH_2026-12-14.md`](docs/DELM_DISPATCH_2026-12-14.md).
+
 ## The protocol — and where it comes from
 
 delm is a protocol port of **DeLM — Decentralized Large Language Model

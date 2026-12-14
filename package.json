@@ -11,7 +11,9 @@
     "decision-protocol"
   ],
   "pi": {
-    "extensions": [],
+    "extensions": [
+      "src/dispatch/delm-extension.ts"
+    ],
     "examples": [
       "examples/agent.example.js"
     ]
