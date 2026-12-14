@@ -1,5 +1,6 @@
 # delm
 
+[![tests](https://github.com/Latvilainen/delm/actions/workflows/ci.yml/badge.svg)](https://github.com/Latvilainen/delm/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 The decision protocol for agent crews.
@@ -52,6 +53,7 @@ Run the test suite: `npm install && npx vitest run` → 12 files, 225 tests.
 | [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) | the five-minute guide — the loop, the first run step by step, the API map |
 | [`docs/`](docs/) | the design records: core carve · dispatch · decider probe · policy sketch |
 | [`CHARTER.md`](CHARTER.md) | repo identity, brand-invisibility law, anti-scope, upstream-pinning, sandbox policy |
+| [`PROVENANCE.md`](PROVENANCE.md) | provenance sign-off — derivation from a private production system, unnamed by design |
 | [`UPGRADE.md`](UPGRADE.md) | the pinned-SHA upgrade ritual for the pi runtime dependency |
 | [`scripts/check-brand-invisible.sh`](scripts/check-brand-invisible.sh) | the gate that enforces the identity law (`--self-test` proves the gate bites) |
 

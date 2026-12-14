@@ -11,8 +11,8 @@ github.com/earendil-works/pi.
 
 - Repo name: `delm`; npm package: `delm-wave` (the bare name is squatted on npm by a dead package;
   `delm-wave`, `delm-core`, `delm-protocol` were verified free at charter time).
-- License: MIT, with a provenance sign-off noting derivation from a private production system —
-  unnamed by design (see §2).
+- License: MIT; the provenance sign-off noting derivation from a private production system lives
+  in [PROVENANCE.md](PROVENANCE.md) — unnamed by design (see §2).
 - Brand law: delm owns its brand outright. It never references its origin platform, its domains, or
   any sibling internal products — in code, docs, copy, or commit history.
 - This repository is its own git repo. Publication to a public forge is a separate, explicit owner
